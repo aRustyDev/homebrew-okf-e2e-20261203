@@ -32,8 +32,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           [[ "$PULL_REQUEST" =~ ^[1-9][0-9]*$ ]]
-          gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --json state,labels \
-            --jq '.state == "OPEN" and any(.labels[]; .name == "pr-pull")' | grep -qx true
+          eligible=$(gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --json state,labels \
+            --jq '.state == "OPEN" and any(.labels[]; .name == "pr-pull")')
+          [[ "$eligible" == true ]]
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@main
         with:
