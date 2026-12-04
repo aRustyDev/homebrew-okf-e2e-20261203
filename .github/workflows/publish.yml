@@ -1,13 +1,22 @@
 name: brew pr-pull
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - labeled
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Labeled pull request number
+        required: true
+        type: string
 
 jobs:
   pr-pull:
-    if: contains(github.event.pull_request.labels.*.name, 'pr-pull')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'pr-pull' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -15,7 +24,16 @@ jobs:
       contents: write
       issues: read
       pull-requests: write
+    env:
+      PULL_REQUEST: ${{ inputs.pull_request || github.event.pull_request.number }}
     steps:
+      - name: Verify publication request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [[ "$PULL_REQUEST" =~ ^[1-9][0-9]*$ ]]
+          gh pr view "$PULL_REQUEST" --repo "$GITHUB_REPOSITORY" --json state,labels \
+            --jq '.state == "OPEN" and any(.labels[]; .name == "pr-pull")' | grep -qx true
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@main
         with:
@@ -27,7 +45,6 @@ jobs:
       - name: Pull bottles
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PULL_REQUEST: ${{ github.event.pull_request.number }}
         run: brew pr-pull --debug --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
 
       - name: Push commits
@@ -36,7 +53,7 @@ jobs:
           branch: main
 
       - name: Delete branch
-        if: github.event.pull_request.head.repo.fork == false
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false
         env:
           BRANCH: ${{ github.event.pull_request.head.ref }}
         run: git push --delete origin "$BRANCH"
