@@ -111,7 +111,7 @@ jobs:
   test-bot-linux:
     needs: detect-formula-type
     if: needs.detect-formula-type.outputs.needs_linux == 'true'
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     permissions:
       actions: read
       checks: read
@@ -128,8 +128,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ steps.set-up-homebrew.outputs.gems-path }}
-          key: ubuntu-22.04-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
-          restore-keys: ubuntu-22.04-rubygems-
+          key: ubuntu-24.04-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: ubuntu-24.04-rubygems-
 
       - run: brew test-bot --only-cleanup-before
 
@@ -145,5 +145,5 @@ jobs:
         if: always() && github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_head_only != 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: bottles_ubuntu-22.04
+          name: bottles_ubuntu-24.04
           path: "*.bottle.*"
