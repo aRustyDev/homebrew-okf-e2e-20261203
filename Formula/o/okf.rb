@@ -2,15 +2,15 @@ class Okf < Formula
   desc "Open Knowledge Format CLI and graph engine"
   homepage "https://github.com/aRustyDev/okf-release-e2e-20261203"
   # BEGIN OKF RELEASE
-  url "https://github.com/aRustyDev/okf-release-e2e-20261203/releases/download/v0.1.2/okf-0.1.2.tar.gz"
-  sha256 "3ca2185ee5af9d38de43c8e386b53ff441c346b3cd08e6088c82ae4ab61abc6c"
+  url "https://github.com/aRustyDev/okf-release-e2e-20261203/releases/download/v0.1.3/okf-0.1.3.tar.gz"
+  sha256 "ad14abad34c86aee1f5b7bf85fa1c75e390960586dd01573d9a4523478e6c980"
   license all_of: ["MIT", "Apache-2.0"]
 
   on_macos do
     on_intel do
       resource "intel-binary" do
-        url "https://github.com/aRustyDev/okf-release-e2e-20261203/releases/download/v0.1.2/okf-0.1.2-macos-x86_64.tar.gz"
-        sha256 "a4eab461a97c3bd8a9fc7f17db5a5ffc6e8545435e7a56673d87f99e23fa05dc"
+        url "https://github.com/aRustyDev/okf-release-e2e-20261203/releases/download/v0.1.3/okf-0.1.3-macos-x86_64.tar.gz"
+        sha256 "491ea52897475e10c92c21f2e4e9f0cd889266b937898d71c56b2bff5486593c"
       end
     end
     on_arm do
