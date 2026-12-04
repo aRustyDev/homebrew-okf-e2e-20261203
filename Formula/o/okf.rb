@@ -6,6 +6,13 @@ class Okf < Formula
   sha256 "7a7d8f46978aa05d3a09341df8d36297812b1418a0a219a3e097d72e47550c51"
   license all_of: ["MIT", "Apache-2.0"]
 
+  bottle do
+    root_url "https://github.com/aRustyDev/homebrew-okf-e2e-20261203/releases/download/okf-0.1.1"
+    sha256 cellar: :any, arm64_tahoe:  "6232dca9594105f96a5edee2968fd8cd902d7a8d6550a19e2765dc8a0693e576"
+    sha256 cellar: :any, sequoia:      "d590f1b38849799e5c2625d89d8114353628f59a608f5e155a4e1c3834694bc0"
+    sha256 cellar: :any, x86_64_linux: "a38f8f8b044662a5db0d1ed21fd2c493c0ce8d7fce4ff40c1bccfd2d638d893e"
+  end
+
   on_macos do
     on_intel do
       resource "intel-binary" do
