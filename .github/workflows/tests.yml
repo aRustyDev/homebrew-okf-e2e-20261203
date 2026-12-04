@@ -12,6 +12,7 @@ jobs:
     outputs:
       needs_linux: ${{ steps.check.outputs.needs_linux }}
       has_head_only: ${{ steps.check.outputs.has_head_only }}
+      has_okf: ${{ steps.check.outputs.has_okf }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -23,8 +24,7 @@ jobs:
         run: |
           # Get changed formula files from PR
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "needs_linux=false" >> "$GITHUB_OUTPUT"
-            echo "has_head_only=false" >> "$GITHUB_OUTPUT"
+            printf 'needs_linux=false\nhas_head_only=false\nhas_okf=false\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -33,8 +33,7 @@ jobs:
           # If no formulas changed, skip tests
           if [ -z "$CHANGED" ]; then
             echo "No formula files changed"
-            echo "needs_linux=false" >> "$GITHUB_OUTPUT"
-            echo "has_head_only=false" >> "$GITHUB_OUTPUT"
+            printf 'needs_linux=false\nhas_head_only=false\nhas_okf=false\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -65,6 +64,11 @@ jobs:
 
           echo "needs_linux=$NEEDS_LINUX" >> "$GITHUB_OUTPUT"
           echo "has_head_only=$HAS_HEAD_ONLY" >> "$GITHUB_OUTPUT"
+          if printf '%s\n' "$CHANGED" | grep -qx 'Formula/o/okf.rb'; then
+            echo "has_okf=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_okf=false" >> "$GITHUB_OUTPUT"
+          fi
 
   test-bot-macos:
     needs: detect-formula-type
@@ -103,6 +107,13 @@ jobs:
       - name: Build and test formulae
         if: github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_head_only != 'true'
         run: brew test-bot --only-formulae
+
+      - name: Require an OKF bottle
+        if: github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_okf == 'true'
+        run: |
+          shopt -s nullglob
+          bottles=(okf--*.bottle.tar.gz)
+          ((${#bottles[@]} > 0)) || { echo 'test-bot did not produce an OKF bottle' >&2; exit 1; }
 
       - name: Upload bottles as artifact
         if: always() && github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_head_only != 'true'
@@ -143,6 +154,13 @@ jobs:
       - name: Build and test formulae
         if: github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_head_only != 'true'
         run: brew test-bot --only-formulae
+
+      - name: Require an OKF bottle
+        if: github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_okf == 'true'
+        run: |
+          shopt -s nullglob
+          bottles=(okf--*.bottle.tar.gz)
+          ((${#bottles[@]} > 0)) || { echo 'test-bot did not produce an OKF bottle' >&2; exit 1; }
 
       - name: Upload bottles as artifact
         if: always() && github.event_name == 'pull_request' && needs.detect-formula-type.outputs.has_head_only != 'true'
