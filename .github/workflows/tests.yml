@@ -64,7 +64,7 @@ jobs:
 
           echo "needs_linux=$NEEDS_LINUX" >> "$GITHUB_OUTPUT"
           echo "has_head_only=$HAS_HEAD_ONLY" >> "$GITHUB_OUTPUT"
-          if printf '%s\n' "$CHANGED" | grep -qx 'Formula/o/okf.rb'; then
+          if grep -qx 'Formula/o/okf.rb' <<< "$CHANGED"; then
             echo "has_okf=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_okf=false" >> "$GITHUB_OUTPUT"
